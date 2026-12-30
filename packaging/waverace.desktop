@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Wave Race: Blue Storm Recomp
+GenericName=Racing Game
+Comment=Static recompilation of Wave Race: Blue Storm
+Exec=waverace %f
+Icon=waverace
+Terminal=false
+Categories=Game;SportsGame;
+Keywords=Wave Race;Blue Storm;GameCube;recomp;

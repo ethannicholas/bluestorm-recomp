@@ -1,7 +1,7 @@
 # bluestorm-recomp
 
 A static recompilation of *Wave Race: Blue Storm* (Nintendo GameCube, 2001) to native code,
-for macOS, Windows, the Meta Quest 3 and the Apple Vision Pro.
+for macOS, Windows, Linux, the Meta Quest 3 and the Apple Vision Pro.
 
 The game's PowerPC executable is translated ahead of time into C, then compiled and linked
 against a runtime that provides virtual GameCube hardware (graphics, audio, DVD, controllers,
@@ -60,6 +60,23 @@ With Homebrew:
 brew install cmake ninja sdl2 python
 ```
 
+**Linux (x86_64)**
+
+- CMake 3.20+, Ninja, Python 3, a C++20 compiler, SDL2 development files
+- An OpenGL 3.3 core profile driver
+
+On Fedora/Nobara:
+
+```sh
+sudo dnf install cmake ninja-build gcc-c++ python3 SDL2-devel mesa-libGL-devel
+```
+
+On Ubuntu/Debian:
+
+```sh
+sudo apt install cmake ninja-build g++ python3 libsdl2-dev libgl1-mesa-dev
+```
+
 **Windows (x64 or ARM64)**
 
 - Clang, CMake 3.20+, Ninja, Python 3
@@ -102,7 +119,7 @@ The build uses the first `.iso` it finds in `rom/`. To use an image elsewhere, p
 ### 2. Build
 
 ```sh
-./build.sh          # macOS
+./build.sh          # macOS / Linux
 ```
 
 ```powershell
@@ -121,6 +138,21 @@ current directory.
 
 There may be some shader compilation stutters during your first playthrough, but the shader cache
 should take care of this on subsequent runs.
+
+### AppImage (Linux)
+
+`./package-appimage.sh` packages the Linux build into a single
+`WaveRace-BlueStorm-x86_64.AppImage` in the repository root (it downloads `appimagetool`
+on first use if needed). The AppImage bundles SDL2 and the C++ runtime; it does not contain
+the game image. Place your `.iso` or `.ciso` next to the AppImage or in a `rom/` folder
+beside it, or pass its path when running:
+
+```sh
+./WaveRace-BlueStorm-x86_64.AppImage path/to/game.iso
+```
+
+The memory card and shader cache are still written to `saves/` in the current directory.
+If FUSE 2 is not installed, run the AppImage with `--appimage-extract-and-run`.
 
 ## Playing in VR on a PC
 
@@ -308,7 +340,7 @@ own: `render_quality` (0 to 1, default 1) sets how many pixels the headset gives
 
 ## Controls
 
-On a Mac / Windows computer:
+On a Mac / Windows / Linux computer:
 
 | GameCube | Keyboard | Gamepad |
 |---|---|---|
