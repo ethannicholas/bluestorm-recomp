@@ -15,6 +15,10 @@ which is most of the `GCN_*` switches; a static initializer that read its variab
 load (`GCN_FRAMETIME` is one) has already run. `gcn_input.txt` in the same place is the
 `GCN_INPUT` script.
 
+The flat phone/tablet app stores its files beside its own package id,
+`/sdcard/Android/data/com.ethannicholas.waverace.flat/files/`; see
+[android-flat.md](android-flat.md).
+
 ## Recording a run on the headset, and playing it back
 
 The VR app records every run the way the desktop frontend does: the controller state the

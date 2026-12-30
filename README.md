@@ -1,7 +1,8 @@
 # bluestorm-recomp
 
 A static recompilation of *Wave Race: Blue Storm* (Nintendo GameCube, 2001) to native code,
-for macOS, Windows, Linux, the Meta Quest 3 and the Apple Vision Pro.
+for macOS, Windows, Linux, Android phones and tablets, the Meta Quest 3 and the Apple
+Vision Pro.
 
 The game's PowerPC executable is translated ahead of time into C, then compiled and linked
 against a runtime that provides virtual GameCube hardware (graphics, audio, DVD, controllers,
@@ -256,6 +257,60 @@ directory, and survive reinstalling the app.
 
 The app appears on the headset under **Library → Unknown Sources → Wave Race: Blue Storm Recomp**.
 
+## Running on an Android phone or tablet
+
+The Android build also produces a flat app for ordinary phones and tablets: the game fills the
+screen in 4:3 with on-screen touch controls, or you can use a physical gamepad. It needs no
+headset or OpenXR, and installs as a separate app (`com.ethannicholas.waverace.flat`) beside the
+Quest VR app.
+
+### Requirements
+
+On your PC (Linux or macOS):
+
+- The same Android SDK, NDK, JDK, CMake, Ninja and Python 3 as for the Quest build above,
+  plus `zip`
+- `platform-tools` (`adb`), `build-tools`, `platforms` and an NDK under your SDK directory
+  (`~/Android/Sdk` by default; set `ANDROID_HOME` if it is elsewhere)
+
+On your phone or tablet: Android 10 or newer with developer mode and USB debugging enabled.
+
+### Build and install
+
+With your disc image in `rom/`:
+
+```sh
+./build-android.sh                 # cross-compiles the Android libraries and harnesses
+./package-apk.sh --install         # packages the phone APK, installs it and pushes the image
+```
+
+`./package-apk.sh` writes `build-android/apk-flat/waverace-flat.apk`; use `--iso path/to/game.iso`
+if the image is not in `rom/`. The disc image is not part of the APK. It is copied to
+`/sdcard/Android/data/com.ethannicholas.waverace.flat/files/game.iso`, which takes a few minutes
+the first time. Your save file (`memcard_a.raw`), shader cache (`shaders.bin`) and input logs live
+in the same directory and survive reinstalling the app. On first launch the shaders are built with
+a progress bar. Use `./package-apk.sh --vr` for the Quest VR APK instead.
+
+The flat app also accepts `game.ciso` in that directory, so an uncompressed copy is not needed.
+From the app drawer the app is called **Wave Race**. Back or Home closes it cleanly; launching it
+again starts a fresh run from your memory card.
+
+### Playing
+
+Touch the left side of the screen to use the floating joystick; the buttons are on the right,
+with **START** at the top left:
+
+| GameCube | On-screen control |
+|---|---|
+| Control stick | Floating left joystick |
+| A / B / X / Y | A / B / X / Y on the right |
+| Z | Z |
+| L / R | L / R |
+| Start | START |
+
+A physical gamepad uses the desktop mapping in [Controls](#controls), including the left and
+right sticks, C-stick and D-pad.
+
 ### Tuning the VR view
 
 Scale, comfort and quality settings are read at startup from
@@ -357,6 +412,8 @@ On a Mac / Windows / Linux computer:
 
 Escape quits.
 
+A physical gamepad uses the desktop mapping above.
+
 On a Quest 3:
 
 | GameCube | Touch controller |
@@ -370,6 +427,16 @@ On a Quest 3:
 | Start | Menu (left) |
 | D-pad | Left thumbstick while holding the left grip |
 | *(toggle first person)* | Right thumbstick click |
+
+On an Android phone or tablet:
+
+| GameCube | Touchscreen |
+|---|---|
+| Control stick | Floating joystick on the left |
+| A / B / X / Y | A / B / X / Y on the right |
+| Z | Z |
+| L / R | L / R |
+| Start | START at the top left |
 
 ## Command-line options
 
@@ -413,7 +480,8 @@ Android. It uses nothing newer than GL 3.3 / ES 3.0, so compatibility layers tha
 | `saves/view.txt` | With `--vr`, whether you last chose first person or the chase camera. |
 
 On the Quest all of these are in `/sdcard/Android/data/com.ethannicholas.waverace/files/`, beside the
-disc image.
+disc image. The Android phone/tablet app uses
+`/sdcard/Android/data/com.ethannicholas.waverace.flat/files/`.
 
 ## How it works
 
@@ -451,6 +519,8 @@ rom/game.iso ──extract_dol.py──> build/main.dol ──recomp.py──> b
   a quad layer, or re-projects the game's draws per eye for stereo. When to do which, and where
   the first-person eye sits on the ski, are this game's answers in `runtime/vr_waverace.cpp`,
   `runtime/start_rig.cpp` and `runtime/first_person.cpp`.
+- **Android phone app** (`gcn-recomp/android/flat_main.cpp`): a flat NativeActivity frontend with
+  an EGL window surface, on-screen touch controls, physical gamepad input and AAudio.
 
 Design notes, measurements and the record of how the harder problems were solved are in
 [`docs/dev/`](docs/dev/).
